@@ -2,9 +2,6 @@ export type Activity = { title: string; description: string }
 export type Stat = { value: string; label: string }
 
 export type AboutInput = {
-  eyebrow: string
-  titleMain: string
-  titleAccent: string
   description: string
   trajectory: string[]
   skills: string[]

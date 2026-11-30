@@ -68,9 +68,6 @@ function projectRecord(row: {
 
 function aboutRecord(row: {
   id: number
-  eyebrow: string
-  titleMain: string
-  titleAccent: string
   description: string
   portraitUrl: string | null
   portraitAlt: string | null
@@ -82,9 +79,6 @@ function aboutRecord(row: {
 }): AboutRecord {
   return {
     id: row.id,
-    eyebrow: row.eyebrow,
-    titleMain: row.titleMain,
-    titleAccent: row.titleAccent,
     description: row.description,
     portraitUrl: row.portraitUrl,
     portraitAlt: row.portraitAlt,

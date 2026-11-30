@@ -16,9 +16,6 @@ model AdminUser {
 
 model AboutInfo {
   id          Int      @id
-  eyebrow     String
-  titleMain   String
-  titleAccent String
   description String
   portraitUrl String?
   portraitAlt String?

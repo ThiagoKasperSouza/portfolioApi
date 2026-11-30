@@ -23,9 +23,6 @@ import { createProjectService } from '../services/project.service.js'
 export function createTestServices() {
   let about: AboutRecord | null = {
     id: 1,
-    eyebrow: '01 — Apresentação',
-    titleMain: 'Sobre',
-    titleAccent: 'mim.',
     description: 'Descrição de teste.',
     portraitUrl: null,
     portraitAlt: null,

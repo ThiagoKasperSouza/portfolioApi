@@ -56,9 +56,6 @@ describe('controle de acesso', () => {
       method: 'PUT',
       url: '/api/admin/about',
       payload: {
-        eyebrow: '01',
-        titleMain: 'Sobre',
-        titleAccent: 'mim',
         description: 'texto',
         trajectory: [],
         skills: [],
@@ -143,9 +140,6 @@ describe('domínio do Sobre', () => {
       url: '/api/admin/about',
       headers: auth(),
       payload: {
-        eyebrow: '01 — Apresentação',
-        titleMain: 'Sobre',
-        titleAccent: 'mim.',
         description: 'Novo texto',
         trajectory: ['Trajetória'],
         skills: ['Node.js'],

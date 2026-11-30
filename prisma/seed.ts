@@ -22,9 +22,6 @@ await prisma.aboutInfo.upsert({
   where: { id: 1 },
   create: {
     id: 1,
-    eyebrow: '01 — Apresentação',
-    titleMain: 'Sobre',
-    titleAccent: 'mim.',
     description:
       'Eu transformo ideias em interfaces intuitivas e funcionais. Trabalho com desenvolvimento de software em produtos de tecnologia e gosto de resolver problemas com poucas peças bem encaixadas.',
     trajectory: [

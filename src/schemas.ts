@@ -12,9 +12,6 @@ export const aboutBodySchema = {
   type: 'object',
   additionalProperties: false,
   required: [
-    'eyebrow',
-    'titleMain',
-    'titleAccent',
     'description',
     'trajectory',
     'skills',
@@ -22,9 +19,6 @@ export const aboutBodySchema = {
     'stats',
   ],
   properties: {
-    eyebrow: text,
-    titleMain: text,
-    titleAccent: text,
     description: text,
     trajectory: { type: 'array', items: text, default: [] },
     skills: { type: 'array', items: text, default: [] },
