@@ -11,7 +11,7 @@ Backend do portfólio em **Fastify + TypeScript + Prisma 7 + PostgreSQL**. Imple
 | AuthMiddleware | `src/plugins/auth.ts` |
 | Services | `src/services/` |
 | Repositories (Prisma) | `src/repositories/prisma.ts` |
-| MediaService (local/S3) | `src/services/media.ts` |
+| MediaService + servidor de arquivos | `src/services/media.ts`, `src/app.ts` (`/media/`) |
 | Modelo de dados | `prisma/schema.prisma` + `prisma/migrations/` |
 
 ## Como rodar
@@ -28,7 +28,7 @@ npm run dev
 
 O servidor cria/atualiza o usuário administrador a partir de `ADMIN_EMAIL` e `ADMIN_PASSWORD` na inicialização (`ensureAdmin`). Troque as senhas padrão antes de expor a API.
 
-Para produção: `npm run prisma:deploy`, `npm run build` e `npm start`. Em ambientes com filesystem efêmero (Render), use `MEDIA_DRIVER=s3` com um bucket S3/R2.
+Para produção: `npm run prisma:deploy`, `npm run build` e `npm start`. O `UPLOAD_DIR` precisa apontar para um volume persistente — o filesystem de um Web Service no Render é efêmero e os arquivos enviados não sobrevivem a um redeploy. Use um disco persistente (ou monte o mesmo diretório em `/media`).
 
 ## Controle de acesso
 
@@ -74,7 +74,16 @@ A FK usa `ON DELETE RESTRICT` como segunda barreira no banco. Renomear uma categ
 | POST | `/api/admin/projects/:id/cover` | admin (multipart) |
 | POST | `/api/admin/login` | público |
 
-Imagens aceitas: JPEG, PNG e WebP, até 5 MB. No modo local ficam em `uploads/` e são servidas em `/media/`.
+Imagens aceitas: JPEG, PNG e WebP, até 5 MB.
+
+## Servidor de arquivos
+
+Não há dependência de S3/R2. O próprio Fastify faz o upload e a entrega das imagens:
+
+- Os arquivos são gravados em `UPLOAD_DIR` (`uploads/` por padrão) com nome UUID pequeno.
+- `@fastify/static` os publica em `GET /media/<arquivo>` com `Cache-Control: public, max-age=31536000, immutable`.
+- `PUBLIC_BASE_URL` define o host usado nas URLs devolvidas pela API (`http://localhost:3000/media/...` em desenvolvimento). Ajuste-a para o domínio público em produção.
+- As rotas de escrita continuam exigindo admin; a leitura de `/media/` é pública.
 
 ## Qualidade
 

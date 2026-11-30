@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { config } from '../config.js'
 import { badRequest } from '../errors.js'
 import type { MediaService, UploadedFile } from '../ports.js'
@@ -20,50 +19,21 @@ function validate(file: UploadedFile): string {
   return extension
 }
 
-export function createLocalMediaService(): MediaService {
+/**
+ * Servidor de arquivos da própria API: grava em UPLOAD_DIR e devolve a URL
+ * pública servida por @fastify/static sob /media/.
+ */
+export function createMediaService(): MediaService {
+  const root = path.resolve(config.uploadDir)
+  const baseUrl = config.publicBaseUrl.replace(/\/$/, '')
+
   return {
     async upload(file) {
       const extension = validate(file)
       const key = `${randomUUID()}.${extension}`
-      await mkdir(config.uploadDir, { recursive: true })
-      await writeFile(path.join(config.uploadDir, key), file.buffer)
-      return { key, url: `${config.publicBaseUrl}/media/${key}` }
+      await mkdir(root, { recursive: true })
+      await writeFile(path.join(root, key), file.buffer)
+      return { key, url: `${baseUrl}/media/${key}` }
     },
   }
-}
-
-export function createS3MediaService(): MediaService {
-  const client = new S3Client({
-    region: config.s3.region,
-    endpoint: config.s3.endpoint,
-    credentials:
-      config.s3.accessKeyId && config.s3.secretAccessKey
-        ? { accessKeyId: config.s3.accessKeyId, secretAccessKey: config.s3.secretAccessKey }
-        : undefined,
-  })
-
-  return {
-    async upload(file) {
-      const extension = validate(file)
-      const key = `media/${randomUUID()}.${extension}`
-      await client.send(
-        new PutObjectCommand({
-          Bucket: config.s3.bucket,
-          Key: key,
-          Body: file.buffer,
-          ContentType: file.mimetype,
-        }),
-      )
-      const base =
-        config.s3.publicBaseUrl ||
-        (config.s3.endpoint
-          ? `${config.s3.endpoint}/${config.s3.bucket}`
-          : `https://${config.s3.bucket}.s3.${config.s3.region}.amazonaws.com`)
-      return { key, url: `${base.replace(/\/$/, '')}/${key}` }
-    },
-  }
-}
-
-export function createMediaService(): MediaService {
-  return config.mediaDriver === 's3' ? createS3MediaService() : createLocalMediaService()
 }

@@ -33,10 +33,17 @@ export async function buildApp(
   await app.register(fastifyMultipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } })
   await registerAuth(app)
 
-  if (options.serveUploads !== false && config.mediaDriver === 'local') {
+  if (options.serveUploads !== false) {
     const root = resolve(config.uploadDir)
     mkdirSync(root, { recursive: true })
-    await app.register(fastifyStatic, { root, prefix: '/media/' })
+    await app.register(fastifyStatic, {
+      root,
+      prefix: '/media/',
+      setHeaders(reply) {
+        // Os arquivos têm nome imutável (UUID), então podem ser cacheados.
+        reply.header('Cache-Control', 'public, max-age=31536000, immutable')
+      },
+    })
   }
 
   await app.register(authRoutes)
