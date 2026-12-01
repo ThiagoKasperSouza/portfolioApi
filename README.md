@@ -85,6 +85,30 @@ Não há dependência de S3/R2. O próprio Fastify faz o upload e a entrega das 
 - `PUBLIC_BASE_URL` define o host usado nas URLs devolvidas pela API (`http://localhost:3000/media/...` em desenvolvimento). Ajuste-a para o domínio público em produção.
 - As rotas de escrita continuam exigindo admin; a leitura de `/media/` é pública.
 
+## Deploy no Render (Web Service)
+
+O Render não aceita `docker-compose.yml` diretamente. Separe em dois recursos:
+
+1. **PostgreSQL (Managed)** — crie um banco no Render e copie a `DATABASE_URL` (use a *Internal Database URL* se a API estiver no mesmo account/region).
+2. **Web Service (Docker)** — aponte para este repositório, Root Directory `portfolioApi` (ou a raiz, se o repo for só a API), runtime **Docker**. O Render detecta o `Dockerfile`.
+
+Variáveis de ambiente no Web Service:
+
+| Variável | Valor |
+| --- | --- |
+| `DATABASE_URL` | URL do Postgres do Render |
+| `JWT_SECRET` | segredo longo e aleatório |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | credenciais do admin |
+| `PUBLIC_BASE_URL` | `https://<seu-servico>.onrender.com` |
+| `CORS_ORIGIN` | URL do front (ex.: `https://portfolio.onrender.com`) |
+| `UPLOAD_DIR` | `/app/uploads` (se usar disco persistente) |
+| `NODE_ENV` | `production` |
+
+- **Migrações:** o `CMD` do Dockerfile roda `prisma migrate deploy` antes de subir; alternativamente use o *Pre-Deploy Command* do Render com `node_modules/.bin/prisma migrate deploy`.
+- **Disco persistente:** em *Disks*, monte um volume em `/app/uploads` (mínimo 1 GB) para não perder as imagens em redeploy. Sem disco, os uploads sobrevivem apenas enquanto a instância estiver viva.
+- **Health check:** use `/health` (ou `/`).
+- **Seed:** rode uma vez via *Shell* do Render ou localmente apontando para a URL externa: `DATABASE_URL=... npm run db:seed`.
+
 ## Qualidade
 
 ```bash

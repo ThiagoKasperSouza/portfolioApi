@@ -29,6 +29,9 @@ export async function buildApp(
   app.decorate('services', container)
   app.setErrorHandler(errorHandler)
 
+  app.get('/', async () => ({ status: 'ok', service: 'portfolio-api' }))
+  app.get('/health', async () => ({ status: 'ok' }))
+
   await app.register(fastifyCors, { origin: config.corsOrigins, credentials: true })
   await app.register(fastifyMultipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } })
   await registerAuth(app)
