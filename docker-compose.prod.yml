@@ -17,6 +17,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    networks:
+      - internal
 
   migrate:
     build: .
@@ -27,6 +29,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - internal
     command: ["node_modules/.bin/prisma", "migrate", "deploy"]
 
   api:
@@ -48,10 +52,21 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    networks:
+      - internal
+      - n8n_default
     ports:
       - "3000:3000"
     volumes:
       - uploads:/app/uploads
+
+networks:
+  # Rede interna para banco/migracao/API (nao exposta ao Caddy)
+  internal:
+    driver: bridge
+  # Rede compartilhada com o n8n/Caddy (deve existir previamente)
+  n8n_default:
+    external: true
 
 volumes:
   pgdata:
