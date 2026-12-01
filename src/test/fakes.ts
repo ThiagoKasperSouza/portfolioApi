@@ -117,6 +117,7 @@ export function createTestServices() {
         ...input,
         id: `proj-${++projectSeq}`,
         coverUrl: null,
+        repositoryUrl: input.repositoryUrl ?? null,
         order: input.order ?? 0,
         published: input.published ?? false,
         createdAt: new Date(),

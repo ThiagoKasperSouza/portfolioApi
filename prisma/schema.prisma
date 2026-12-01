@@ -49,7 +49,8 @@ model Project {
   artifacts   Json    @default("[]")
   year        String
   role        String
-  coverUrl    String?
+  coverUrl       String?
+  repositoryUrl  String?
   order       Int      @default(0)
   published   Boolean  @default(false)
   createdAt   DateTime @default(now())

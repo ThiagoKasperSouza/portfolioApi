@@ -35,6 +35,7 @@ export type ProjectInput = {
   artifacts: Artifact[]
   year: string
   role: string
+  repositoryUrl?: string | null
   order?: number
   published?: boolean
 }

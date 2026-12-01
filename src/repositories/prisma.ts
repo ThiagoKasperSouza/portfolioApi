@@ -44,6 +44,7 @@ function projectRecord(row: {
   year: string
   role: string
   coverUrl: string | null
+  repositoryUrl: string | null
   order: number
   published: boolean
   createdAt: Date
@@ -60,6 +61,7 @@ function projectRecord(row: {
     year: row.year,
     role: row.role,
     coverUrl: row.coverUrl,
+    repositoryUrl: row.repositoryUrl,
     order: row.order,
     published: row.published,
     createdAt: row.createdAt,
@@ -208,6 +210,7 @@ export function createPrismaRepositories(prisma: PrismaClient) {
           order: input.order ?? 0,
           published: input.published ?? false,
           coverUrl: null,
+          repositoryUrl: input.repositoryUrl ?? null,
         },
       })
       return projectRecord(row)
@@ -223,6 +226,7 @@ export function createPrismaRepositories(prisma: PrismaClient) {
       if (input.role !== undefined) data.role = input.role
       if (input.order !== undefined) data.order = input.order
       if (input.published !== undefined) data.published = input.published
+      if (input.repositoryUrl !== undefined) data.repositoryUrl = input.repositoryUrl
       const row = await prisma.project.update({ where: { id }, data })
       return projectRecord(row)
     },
