@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "portfolioApi",
+    "description": "Coleção de testes da API do portfólio (Fastify + Prisma). Defina a variável `baseUrl` (ex.: http://localhost:3000) e rode primeiro `POST /api/admin/login` para preencher `token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "GET /", "request": { "method": "GET", "url": "{{baseUrl}}/" } },
+        { "name": "GET /health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/admin/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"troque-esta-senha\"\n}" },
+            "url": "{{baseUrl}}/api/admin/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sobre",
+      "item": [
+        { "name": "GET /api/about", "request": { "method": "GET", "url": "{{baseUrl}}/api/about" } },
+        {
+          "name": "PUT /api/admin/about",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Eu transformo ideias em interfaces intuitivas e funcionais.\",\n  \"trajectory\": [\"Trajetória de teste.\"],\n  \"skills\": [\"React\", \"Node.js\"],\n  \"activities\": [{ \"title\": \"Produto digital\", \"description\": \"Escopo e entrega.\" }],\n  \"stats\": [{ \"value\": \"03\", \"label\": \"Anos\" }]\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/about"
+          }
+        },
+        {
+          "name": "POST /api/admin/about/portrait",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/admin/about/portrait"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        { "name": "GET /api/categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories" } },
+        { "name": "GET /api/admin/categories", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/admin/categories" } },
+        {
+          "name": "POST /api/admin/categories",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Web\",\n  \"order\": 0,\n  \"active\": true\n}" },
+            "url": "{{baseUrl}}/api/admin/categories"
+          }
+        },
+        {
+          "name": "PUT /api/admin/categories/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Web\",\n  \"order\": 1,\n  \"active\": true\n}" },
+            "url": { "raw": "{{baseUrl}}/api/admin/categories/:id", "host": ["{{baseUrl}}"], "path": ["api", "admin", "categories", ":id"], "variable": [{ "key": "id", "value": "" }] }
+          }
+        },
+        {
+          "name": "DELETE /api/admin/categories/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/categories/:id", "host": ["{{baseUrl}}"], "path": ["api", "admin", "categories", ":id"], "variable": [{ "key": "id", "value": "" }] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projetos",
+      "item": [
+        { "name": "GET /api/projects", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/projects?category=web", "host": ["{{baseUrl}}"], "path": ["api", "projects"], "query": [{ "key": "category", "value": "web" }] } } },
+        { "name": "GET /api/projects/:slug", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/projects/:slug", "host": ["{{baseUrl}}"], "path": ["api", "projects", ":slug"], "variable": [{ "key": "slug", "value": "" }] } } },
+        { "name": "GET /api/admin/projects", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/admin/projects" } },
+        {
+          "name": "POST /api/admin/projects",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plataforma de cursos\",\n  \"categoryId\": \"<cole-o-id-da-categoria>\",\n  \"tag\": \"Produto digital · Web\",\n  \"description\": \"Descrição do projeto.\",\n  \"artifacts\": [\"Protótipo\", \"Design system\"],\n  \"year\": \"2026\",\n  \"role\": \"Design\",\n  \"published\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/projects"
+          }
+        },
+        {
+          "name": "PUT /api/admin/projects/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"published\": false,\n  \"order\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/api/admin/projects/:id", "host": ["{{baseUrl}}"], "path": ["api", "admin", "projects", ":id"], "variable": [{ "key": "id", "value": "" }] }
+          }
+        },
+        {
+          "name": "PATCH /api/admin/projects/reorder",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"ids\": [\"<id-1>\", \"<id-2>\"]\n}" },
+            "url": "{{baseUrl}}/api/admin/projects/reorder"
+          }
+        },
+        {
+          "name": "DELETE /api/admin/projects/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/projects/:id", "host": ["{{baseUrl}}"], "path": ["api", "admin", "projects", ":id"], "variable": [{ "key": "id", "value": "" }] }
+          }
+        },
+        {
+          "name": "POST /api/admin/projects/:id/cover",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": { "raw": "{{baseUrl}}/api/admin/projects/:id/cover", "host": ["{{baseUrl}}"], "path": ["api", "admin", "projects", ":id", "cover"], "variable": [{ "key": "id", "value": "" }] }
+          }
+        }
+      ]
+    }
+  ]
+}
