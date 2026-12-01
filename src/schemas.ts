@@ -1,5 +1,4 @@
 const text = { type: 'string', minLength: 1 } as const
-const textList = { type: 'array', items: text, minItems: 1 } as const
 
 export const loginBodySchema = {
   type: 'object',
@@ -93,7 +92,19 @@ export const projectCreateSchema = {
     categoryId: text,
     tag: text,
     description: text,
-    artifacts: textList,
+    artifacts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name'],
+        properties: {
+          name: text,
+          url: { type: 'string', default: '' },
+        },
+      },
+      default: [],
+    },
     year: text,
     role: text,
     order: { type: 'integer', minimum: 0, default: 0 },
@@ -109,7 +120,19 @@ export const projectUpdateSchema = {
     categoryId: text,
     tag: text,
     description: text,
-    artifacts: textList,
+    artifacts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name'],
+        properties: {
+          name: text,
+          url: { type: 'string', default: '' },
+        },
+      },
+      default: [],
+    },
     year: text,
     role: text,
     order: { type: 'integer', minimum: 0 },

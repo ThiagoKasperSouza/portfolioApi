@@ -25,22 +25,25 @@ export type CategoryRecord = {
   active: boolean
 }
 
+export type Artifact = { name: string; url: string }
+
 export type ProjectInput = {
   name: string
   categoryId: string
   tag: string
   description: string
-  artifacts: string[]
+  artifacts: Artifact[]
   year: string
   role: string
   order?: number
   published?: boolean
 }
 
-export type ProjectRecord = ProjectInput & {
+export type ProjectRecord = Omit<ProjectInput, 'artifacts'> & {
   id: string
   slug: string
   coverUrl: string | null
+  artifacts: Artifact[]
   createdAt: Date
   updatedAt: Date
 }
@@ -89,6 +92,7 @@ export interface MediaService {
 }
 
 export interface Services {
+  media: MediaService
   about: {
     get(): Promise<AboutRecord>
     upsert(input: AboutInput): Promise<AboutRecord>

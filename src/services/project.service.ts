@@ -1,5 +1,6 @@
 import { badRequest, notFound } from '../errors.js'
 import type {
+  Artifact,
   CategoryRepository,
   MediaService,
   ProjectInput,
@@ -9,6 +10,15 @@ import type {
   UploadedFile,
 } from '../ports.js'
 import { slugify } from './category.service.js'
+
+function normalizeArtifacts(input: unknown): Artifact[] {
+  if (!Array.isArray(input)) return []
+  return input.map((item) => {
+    if (typeof item === 'string') return { name: item, url: '' }
+    const value = item as { name?: unknown; url?: unknown }
+    return { name: String(value?.name ?? ''), url: String(value?.url ?? '') }
+  })
+}
 
 export function createProjectService(
   repository: ProjectRepository,
@@ -51,7 +61,11 @@ export function createProjectService(
 
     async create(input: ProjectInput): Promise<ProjectRecord> {
       await assertCategory(input.categoryId)
-      return repository.create({ ...input, slug: await uniqueSlug(input.name) })
+      return repository.create({
+        ...input,
+        artifacts: normalizeArtifacts(input.artifacts),
+        slug: await uniqueSlug(input.name),
+      })
     },
 
     async update(id: string, input: Partial<ProjectInput>): Promise<ProjectRecord> {
@@ -59,6 +73,7 @@ export function createProjectService(
       if (!current) throw notFound('Projeto não encontrado.')
       if (input.categoryId !== undefined) await assertCategory(input.categoryId)
       const update = { ...input }
+      if (input.artifacts !== undefined) update.artifacts = normalizeArtifacts(input.artifacts)
       delete update.name // o slug é imutável após a publicação
       return repository.update(id, update)
     },

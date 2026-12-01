@@ -12,6 +12,18 @@ import {
 import type { ProjectInput } from '../ports.js'
 
 export async function projectRoutes(app: FastifyInstance): Promise<void> {
+  app.post('/api/admin/uploads', { preHandler: adminOnly }, async (request) => {
+    const file = await request.file()
+    if (!file) throw badRequest('Envie um arquivo no campo "file".')
+    const buffer = await file.toBuffer()
+    const { url, key } = await app.services.media.upload({
+      filename: file.filename,
+      mimetype: file.mimetype,
+      buffer,
+    })
+    return { name: file.filename, url, key }
+  })
+
   app.get('/api/projects', { schema: { querystring: projectListQuerySchema } }, async (request) => {
     const { category } = request.query as { category?: string }
     return app.services.projects.list({ category, publishedOnly: true })

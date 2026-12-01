@@ -11,6 +11,7 @@ export function createContainer(): Services {
   const media = createMediaService()
 
   return {
+    media,
     about: createAboutService(repositories.about, media),
     categories: createCategoryService(repositories.categories),
     projects: createProjectService(repositories.projects, repositories.categories, media),

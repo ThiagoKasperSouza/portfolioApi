@@ -1,11 +1,12 @@
 import { PrismaPg } from '@prisma/adapter-pg'
-import { PrismaClient } from '../generated/prisma/client.js'
+import { Prisma, PrismaClient } from '../generated/prisma/client.js'
 import { config } from '../config.js'
 import type {
   AboutInput,
   AboutRecord,
   AboutRepository,
   Activity,
+  Artifact,
   AdminRepository,
   CategoryInput,
   CategoryRecord,
@@ -39,7 +40,7 @@ function projectRecord(row: {
   categoryId: string
   tag: string
   description: string
-  artifacts: string[]
+  artifacts: unknown
   year: string
   role: string
   coverUrl: string | null
@@ -55,7 +56,7 @@ function projectRecord(row: {
     categoryId: row.categoryId,
     tag: row.tag,
     description: row.description,
-    artifacts: row.artifacts,
+    artifacts: (row.artifacts as unknown as Artifact[]) ?? [],
     year: row.year,
     role: row.role,
     coverUrl: row.coverUrl,
@@ -194,11 +195,35 @@ export function createPrismaRepositories(prisma: PrismaClient) {
       return Boolean(row && row.id !== excludeId)
     },
     async create(input: ProjectInput & { slug: string }) {
-      const row = await prisma.project.create({ data: { ...input, coverUrl: null } })
+      const row = await prisma.project.create({
+        data: {
+          name: input.name,
+          slug: input.slug,
+          categoryId: input.categoryId,
+          tag: input.tag,
+          description: input.description,
+          artifacts: input.artifacts as Prisma.InputJsonValue,
+          year: input.year,
+          role: input.role,
+          order: input.order ?? 0,
+          published: input.published ?? false,
+          coverUrl: null,
+        },
+      })
       return projectRecord(row)
     },
     async update(id, input) {
-      const row = await prisma.project.update({ where: { id }, data: input })
+      const data: Prisma.ProjectUncheckedUpdateInput = {}
+      if (input.name !== undefined) data.name = input.name
+      if (input.categoryId !== undefined) data.categoryId = input.categoryId
+      if (input.tag !== undefined) data.tag = input.tag
+      if (input.description !== undefined) data.description = input.description
+      if (input.artifacts !== undefined) data.artifacts = input.artifacts as Prisma.InputJsonValue
+      if (input.year !== undefined) data.year = input.year
+      if (input.role !== undefined) data.role = input.role
+      if (input.order !== undefined) data.order = input.order
+      if (input.published !== undefined) data.published = input.published
+      const row = await prisma.project.update({ where: { id }, data })
       return projectRecord(row)
     },
     async setCover(id, url) {

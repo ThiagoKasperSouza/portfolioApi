@@ -72,9 +72,10 @@ A FK usa `ON DELETE RESTRICT` como segunda barreira no banco. Renomear uma categ
 | PATCH | `/api/admin/projects/reorder` | admin |
 | DELETE | `/api/admin/projects/:id` | admin |
 | POST | `/api/admin/projects/:id/cover` | admin (multipart) |
+| POST | `/api/admin/uploads` | admin (multipart; devolve nome + link do artefato) |
 | POST | `/api/admin/login` | público |
 
-Imagens aceitas: JPEG, PNG e WebP, até 5 MB.
+Imagens aceitas: JPEG, PNG e WebP, até 5 MB. Artefatos de projeto são enviados via `POST /api/admin/uploads` e salvos como `{ name, url }` em `Project.artifacts`.
 
 ## Servidor de arquivos
 

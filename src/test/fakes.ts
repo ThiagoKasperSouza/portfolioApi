@@ -167,6 +167,7 @@ export function createTestServices() {
   }
 
   const services: Services = {
+    media,
     about: createAboutService(aboutRepository, media),
     categories: createCategoryService(categoryRepository),
     projects: createProjectService(projectRepository, categoryRepository, media),

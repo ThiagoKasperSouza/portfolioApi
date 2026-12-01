@@ -46,7 +46,7 @@ model Project {
   category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   tag         String
   description String
-  artifacts   String[]
+  artifacts   Json    @default("[]")
   year        String
   role        String
   coverUrl    String?
