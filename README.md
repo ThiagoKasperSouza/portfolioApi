@@ -109,6 +109,35 @@ Variáveis de ambiente no Web Service:
 - **Health check:** use `/health` (ou `/`).
 - **Seed:** rode uma vez via *Shell* do Render ou localmente apontando para a URL externa: `DATABASE_URL=... npm run db:seed`.
 
+## Deploy em OCI (instância com Docker)
+
+Para uma VM na Oracle Cloud (ou qualquer VPS com Docker), use o compose de produção, que roda as migrações uma única vez antes de subir a API:
+
+```bash
+# 1. Na VM, clone o repo e entre em portfolioApi
+cp .env.production.example .env.production
+# edite .env.production com senhas e URLs reais
+
+# 2. Suba banco + migração + API
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+# 3. (Opcional) seed inicial
+docker compose -f docker-compose.prod.yml --env-file .env.production run --rm \
+  -e DATABASE_URL="postgresql://portfolio:SENHA@db:5432/portfolio?schema=public" \
+  migrate sh -c 'node_modules/.bin/prisma db seed'
+```
+
+Arquitetura do compose:
+- `db` — Postgres 16 com volume `pgdata` persistente e healthcheck.
+- `migrate` — container one-shot que roda `prisma migrate deploy` e encerra; a API só inicia após ele concluir com sucesso (`service_completed_successfully`).
+- `api` — imagem da API, com volume `uploads` montado em `/app/uploads` para persistir as imagens.
+
+Notas para OCI:
+- Libere a porta 3000 (ou 80/443) nas *Security Lists* / *Network Security Groups* da instância e no firewall do SO (`iptables`/`firewalld`).
+- Para HTTPS, coloque um proxy reverso (Caddy ou nginx) na frente da API, ou use um Load Balancer da OCI com certificado. Caddy com `reverse_proxy localhost:3000` e domínio configurado obtém o certificado automaticamente.
+- O `UPLOAD_DIR` já aponta para `/app/uploads`, que está no volume persistente do compose — não se perde em redeploy.
+- Atualizações: `git pull && docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`. As migrações novas são aplicadas automaticamente pelo container `migrate`.
+
 ## Qualidade
 
 ```bash

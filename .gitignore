@@ -3,6 +3,7 @@ dist/
 coverage/
 uploads/
 .env
+.env.production
 *.log
 
 /src/generated/prisma
