@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C4 — Backend do Portfólio (estilo clássico)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 22px 18px 48px;
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font: 14px/1.55 var(--font-sans);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+    h2 { font-size: 19px; margin: 0 0 4px; letter-spacing: -.01em; }
+    h3 { font-size: 14px; margin: 0 0 6px; }
+    p { margin: 0 0 10px; }
+    .lede { color: var(--color-text-secondary); max-width: 76ch; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+    .tag { font: 11px/1.4 var(--font-mono); padding: 4px 9px; border: 1px solid var(--color-border-primary); border-radius: 999px; color: var(--color-text-secondary); }
+    nav.jump { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 26px; padding-bottom: 14px; border-bottom: 1px solid var(--color-border-secondary); }
+    nav.jump a { color: var(--color-text-info, var(--color-text-primary)); font-size: 13px; text-decoration: none; border-bottom: 1px solid transparent; }
+    nav.jump a:hover { border-bottom-color: currentColor; }
+    section { margin: 0 0 34px; scroll-margin-top: 14px; }
+    .sec-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .level { font: 11px var(--font-mono); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: .08em; }
+    .note { color: var(--color-text-secondary); font-size: 13px; margin-bottom: 12px; }
+    .diagram { overflow-x: auto; border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: #fff; padding: 6px; }
+    .diagram svg { display: block; width: 100%; min-width: 900px; height: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 12px; color: var(--color-text-secondary); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 15px; height: 15px; border-radius: 4px; border: 2px solid; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; background: var(--color-background-secondary); min-width: 0; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 4px; }
+    code { font: 12.5px var(--font-mono); }
+    .tbl { overflow-x: auto; border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); }
+    table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--color-border-secondary); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-tertiary); font-weight: 600; background: var(--color-background-tertiary); }
+    tr:last-child td { border-bottom: 0; }
+    .pill { font: 11px var(--font-mono); padding: 2px 7px; border-radius: 5px; background: var(--color-background-tertiary); color: var(--color-text-secondary); white-space: nowrap; }
+    .pill.pub { color: var(--color-text-success, var(--color-text-primary)); }
+    .pill.priv { color: var(--color-text-warning, var(--color-text-primary)); }
+    details { border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; background: var(--color-background-secondary); }
+    summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+    details p { margin-top: 10px; color: var(--color-text-secondary); }
+    .credit { font-size: 11px; color: var(--color-text-tertiary); margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>C4 — Backend do Portfólio</h1>
+  <p class="lede">Mesmo modelo da resposta anterior, agora no desenho clássico do C4: atores com ícone de pessoa, sistemas com cor e rótulo entre colchetes, fronteira pontilhada e relações tracejadas com a tecnologia usada abaixo do rótulo. O foco continua sendo <strong>Sobre</strong> e <strong>Projetos</strong>.</p>
+  <div class="meta">
+    <span class="tag">v0.2 · estilo C4 clássico</span>
+    <span class="tag">30/11/2026</span>
+    <span class="tag">escopo: Sobre + Projetos</span>
+    <span class="tag">repo: portfolioApi (vazio)</span>
+  </div>
+
+  <nav class="jump">
+    <a href="#contexto">1 · System Landscape</a>
+    <a href="#container">2 · Container View</a>
+    <a href="#sobre">3a · Component View — Sobre</a>
+    <a href="#projetos">3b · Component View — Projetos</a>
+    <a href="#premissas">Premissas</a>
+    <a href="#dados">Dados e API</a>
+    <a href="#abertos">Decisões em aberto</a>
+  </nav>
+
+  <section id="contexto">
+    <div class="sec-head"><span class="level">Nível 1</span><h2>System Landscape / Contexto do sistema</h2></div>
+    <p class="note">Visitante fora do limite, editor dentro dele — como no exemplo de banco: usuários internos aparecem dentro da fronteira da organização.</p>
+    <div class="diagram"><div id="d1"></div></div>
+    <div class="legend">
+      <span><i class="swatch" style="border-color:#0b7285"></i> pessoa</span>
+      <span><i class="swatch" style="border-color:#006100"></i> sistema em escopo</span>
+      <span><i class="swatch" style="border-color:#c00000"></i> sistema externo</span>
+      <span>linha tracejada = relacionamento</span>
+    </div>
+  </section>
+
+  <section id="container">
+    <div class="sec-head"><span class="level">Nível 2</span><h2>Container View</h2></div>
+    <p class="note">Front, API (com servidor de arquivos /media), banco. O filtro de projetos passa a ser feito na API, não no navegador.</p>
+    <div class="diagram"><div id="d2"></div></div>
+    <div class="legend">
+      <span><i class="swatch" style="border-color:#1168a2"></i> container de aplicação</span>
+      <span><i class="swatch" style="border-color:#d97706"></i> armazenamento de dados</span>
+      <span><i class="swatch" style="border-color:#006100"></i> serviço em escopo</span>
+      <span><i class="swatch" style="border-color:#c00000"></i> externo</span>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="sec-head"><span class="level">Nível 3 · domínio A</span><h2>Component View — gerenciamento do Sobre</h2></div>
+    <p class="note">Registro único de apresentação: textos, habilidades, destaques e retrato. Leitura pública; escrita restrita ao admin.</p>
+    <div class="diagram"><div id="d3"></div></div>
+    <div class="legend">
+      <span><i class="swatch" style="border-color:#006100"></i> componente do domínio</span>
+      <span><i class="swatch" style="border-color:#4b5563"></i> componente compartilhado</span>
+      <span><i class="swatch" style="border-color:#c00000"></i> dependência externa</span>
+    </div>
+  </section>
+
+  <section id="projetos">
+    <div class="sec-head"><span class="level">Nível 3 · domínio B</span><h2>Component View — gerenciamento de Projetos</h2></div>
+    <p class="note">Categoria é uma lista editável (entidade <code>Category</code>, com CRUD administrativo), não um enum: o projeto guarda apenas o <code>categoryId</code> e a validação confere se a categoria existe.</p>
+    <div class="diagram"><div id="d4"></div></div>
+    <div class="legend">
+      <span><i class="swatch" style="border-color:#6b21a8"></i> componente do domínio</span>
+      <span><i class="swatch" style="border-color:#4b5563"></i> componente compartilhado</span>
+      <span><i class="swatch" style="border-color:#c00000"></i> dependência externa</span>
+    </div>
+  </section>
+
+  <section id="premissas">
+    <div class="sec-head"><span class="level">Premissas</span><h2>Stack e limites assumidos</h2></div>
+    <p class="note">Escolhas provisórias para tornar o diagrama concreto — cada uma pode ser trocada sem alterar os domínios.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Tema</th><th>Premissa</th><th>Alternativa / por quê</th></tr></thead>
+        <tbody>
+          <tr><td>Linguagem</td><td>Node.js + TypeScript</td><td>Mesma base do front e do Dockerfile já existente.</td></tr>
+          <tr><td>Framework HTTP</td><td>Fastify</td><td>Validação e serialização nativas por JSON Schema; Express ou NestJS também servem.</td></tr>
+          <tr><td>Persistência</td><td>PostgreSQL + Prisma</td><td>Tipagem do modelo no código e migrações versionadas.</td></tr>
+          <tr><td>Autenticação</td><td>JWT (admin único)</td><td>Suficiente para um portfólio; trocar por provedor de identidade se houver mais editores.</td></tr>
+          <tr><td>Imagens</td><td>Servidor de arquivos local da API (UPLOAD_DIR servido em /media/), sem S3/R2</td><td>Mais simples e sem dependência externa; em Render exige disco persistente porque o filesystem é efêmero.</td></tr>
+          <tr><td>Deploy</td><td>Web Service Docker no Render</td><td>Recebe <code>PORT</code> por variável de ambiente; front continua como Static Site.</td></tr>
+          <tr><td>Contato</td><td>Fora do escopo (mantém <code>mailto:</code>)</td><td>Conforme decidido — pode virar domínio depois com Resend/Formspree.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dados">
+    <div class="sec-head"><span class="level">Modelo e contrato</span><h2>Dados e API</h2></div>
+    <p class="note">Entidades derivadas do que hoje está em <code>src/data/projects.ts</code> e <code>SobrePage.tsx</code>, acrescidas dos campos necessários no backend.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>AboutInfo <span class="pill">registro único · id = 1</span></h3>
+        <ul>
+          <li><code>description</code></li>
+          <li><code>portraitUrl</code>, <code>portraitAlt</code></li>
+          <li><code>trajectory</code> (parágrafos), <code>skills[]</code></li>
+          <li><code>activities[]</code>, <code>stats[]</code>, <code>updatedAt</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Project <span class="pill">coleção</span></h3>
+        <ul>
+          <li><code>id</code>, <code>slug</code> (único), <code>name</code></li>
+          <li><code>categoryId</code> — FK para <code>Category</code>, nunca um enum</li>
+          <li><code>tag</code>, <code>description</code>, <code>artifacts[]</code></li>
+          <li><code>year</code>, <code>role</code>, <code>coverUrl</code></li>
+          <li><code>order</code>, <code>published</code>, <code>createdAt</code>, <code>updatedAt</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Category <span class="pill">lista editável</span></h3>
+        <ul>
+          <li><code>id</code>, <code>name</code> (único), <code>slug</code> (único)</li>
+          <li><code>order</code> (ordem de exibição no filtro)</li>
+          <li><code>createdAt</code>, <code>updatedAt</code></li>
+          <li>Projeto referencia por <code>categoryId</code>; renomear não quebra os projetos.</li>
+          <li>Excluir categoria em uso: bloquear ou reatribuir os projetos — decisão em aberto.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>AdminUser <span class="pill">autenticação</span></h3>
+        <ul><li><code>email</code> (único), <code>passwordHash</code> (argon2/bcrypt), <code>createdAt</code></li></ul>
+        <p>Token JWT assinado com segredo vindo do ambiente; nunca versionar credenciais.</p>
+      </div>
+      <div class="card">
+        <h3>Regras de negócio centrais</h3>
+        <ul>
+          <li>Sobre existe no máximo uma vez — escrita é <em>upsert</em>.</li>
+          <li>Slug de projeto é imutável após publicação.</li>
+          <li>Projetos não publicados nunca aparecem nas rotas públicas.</li>
+          <li>Categoria inexistente e artefatos vazios são rejeitados na validação.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:22px">Endpoints previstos</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Método</th><th>Rota</th><th>Acesso</th><th>Responsabilidade</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">GET</span></td><td><code>/api/about</code></td><td><span class="pill pub">público</span></td><td>Retorna o registro único do Sobre.</td></tr>
+          <tr><td><span class="pill">PUT</span></td><td><code>/api/admin/about</code></td><td><span class="pill priv">admin</span></td><td>Cria/atualiza textos e metadados.</td></tr>
+          <tr><td><span class="pill">POST</span></td><td><code>/api/admin/about/portrait</code></td><td><span class="pill priv">admin</span></td><td>Envia o retrato e atualiza <code>portraitUrl</code>.</td></tr>
+          <tr><td><span class="pill">GET</span></td><td><code>/api/categories</code></td><td><span class="pill pub">público</span></td><td>Lista categorias editáveis para o filtro do site.</td></tr>
+          <tr><td><span class="pill">POST</span></td><td><code>/api/admin/categories</code></td><td><span class="pill priv">admin</span></td><td>Cria categoria (nome/slug únicos).</td></tr>
+          <tr><td><span class="pill">PUT</span></td><td><code>/api/admin/categories/:id</code></td><td><span class="pill priv">admin</span></td><td>Renomeia, reordena ou oculta categoria.</td></tr>
+          <tr><td><span class="pill">DELETE</span></td><td><code>/api/admin/categories/:id</code></td><td><span class="pill priv">admin</span></td><td>Remove categoria (com regra para projetos em uso).</td></tr>
+          <tr><td><span class="pill">GET</span></td><td><code>/api/projects?category=</code></td><td><span class="pill pub">público</span></td><td>Lista publicados, com filtro e ordenação.</td></tr>
+          <tr><td><span class="pill">GET</span></td><td><code>/api/projects/:slug</code></td><td><span class="pill pub">público</span></td><td>Detalhe de um projeto.</td></tr>
+          <tr><td><span class="pill">POST</span></td><td><code>/api/admin/projects</code></td><td><span class="pill priv">admin</span></td><td>Cria projeto e gera o slug.</td></tr>
+          <tr><td><span class="pill">PUT</span></td><td><code>/api/admin/projects/:id</code></td><td><span class="pill priv">admin</span></td><td>Atualiza campos e publicação.</td></tr>
+          <tr><td><span class="pill">PATCH</span></td><td><code>/api/admin/projects/reorder</code></td><td><span class="pill priv">admin</span></td><td>Define a ordem de exibição.</td></tr>
+          <tr><td><span class="pill">DELETE</span></td><td><code>/api/admin/projects/:id</code></td><td><span class="pill priv">admin</span></td><td>Remove projeto (soft delete).</td></tr>
+          <tr><td><span class="pill">POST</span></td><td><code>/api/admin/projects/:id/cover</code></td><td><span class="pill priv">admin</span></td><td>Envia a imagem de capa.</td></tr>
+          <tr><td><span class="pill">POST</span></td><td><code>/api/admin/login</code></td><td><span class="pill pub">público</span></td><td>Autentica e emite JWT.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details style="margin-top:16px">
+      <summary>O que muda no front quando o backend entrar</summary>
+      <p><code>projects.ts</code> passa a ser tipagem/contrato, não fonte de dados. <code>SobrePage</code> e <code>ProjetosPage</code> buscam via <code>GET</code>, e o filtro deixa de ser <code>useMemo</code> local — a lista de categorias vem de <code>GET /api/categories</code>, não de um array fixo, e o tipo <code>Category = 'Web' | 'Mobile' | 'Identidade'</code> é substituído pelo contrato da API. A área <code>/admin</code> ainda precisa ser criada — hoje não existe no site.</p>
+    </details>
+  </section>
+
+  <section id="abertos">
+    <div class="sec-head"><span class="level">A validar</span><h2>Decisões em aberto</h2></div>
+    <div class="grid2">
+      <div class="card"><h3>1 · Framework HTTP</h3><p>Fastify está assumido. Se preferir Express ou NestJS, mudam os componentes <em>Routes</em> e <em>Validator</em>, não os domínios.</p></div>
+      <div class="card"><h3>2 · Modelo de edição</h3><p>Admin único com login/senha foi assumido. Para uso exclusivo, um token fixo no ambiente é mais simples, porém sem auditoria.</p></div>
+      <div class="card"><h3>3 · Servidor de arquivos</h3><p>Grava em UPLOAD_DIR e serve em /media/. Em Render, use disco persistente; alternativa de MVP: imagem em base64 no banco — ruim para crescer.</p></div>
+      <div class="card"><h3>4 · Escopo do contato</h3><p>Mantive <code>mailto:</code>. Se quiser envio real, adiciono um domínio de contato e um <em>ContactService</em> na API.</p></div>
+    </div>
+  </section>
+
+  <p class="credit">Desenho dos diagramas: convenção C4 de Simon Brown (c4model.com, CC BY 4.0), aplicada ao portfólio.</p>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const C = { person:'#0b7285', system:'#006100', container:'#1168a2', component:'#1168a2', service:'#006100', project:'#6b21a8', shared:'#4b5563', external:'#c00000', db:'#d97706' };
+function el(name, attrs, text) {
+  const n = document.createElementNS(NS, name);
+  Object.entries(attrs || {}).forEach(([k,v]) => n.setAttribute(k,v));
+  if (text != null) n.textContent = text;
+  return n;
+}
+function txt(svg, x, y, text, size, color, weight, anchor) {
+  svg.appendChild(el('text', {
+    x, y, fill: color, 'font-size': size, 'font-weight': weight || 400,
+    'text-anchor': anchor || 'middle', 'font-family': 'Arial, Helvetica, sans-serif'
+  }, text));
+}
+function wrap(text, maxChars) {
+  const out = []; let cur = '';
+  String(text).split(/\s+/).forEach(word => {
+    if ((cur + ' ' + word).trim().length > maxChars) { out.push(cur); cur = word; }
+    else cur = (cur + ' ' + word).trim();
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+function edgeLabel(svg, e) {
+  const top = e.label || '';
+  const bottom = e.tech ? '[' + e.tech + ']' : '';
+  const w = Math.max(top.length, bottom.length) * 6.2 + 14;
+  svg.appendChild(el('rect', { x: e.lx - w/2, y: e.ly - 14, width: w, height: bottom ? 33 : 18, rx: 3, fill: '#fff' }));
+  if (top) txt(svg, e.lx, e.ly, top, 11.5, '#333', 400);
+  if (bottom) txt(svg, e.lx, e.ly + 16, bottom, 10, '#777', 400);
+}
+function drawPerson(svg, n) {
+  const cx = n.x + n.w/2;
+  svg.appendChild(el('rect', { x:n.x+8, y:n.y+38, width:n.w-16, height:n.h-38, rx:18, fill:'#fff', stroke:n.color, 'stroke-width':2.2 }));
+  svg.appendChild(el('circle', { cx, cy:n.y+28, r:24, fill:'#fff', stroke:n.color, 'stroke-width':2.2 }));
+  txt(svg, cx, n.y+70, n.title, 14, n.color, 700);
+  txt(svg, cx, n.y+88, '[' + n.type + ']', 10.5, '#777');
+  const lines = wrap(n.desc, Math.floor((n.w-56)/6.2));
+  lines.forEach((line,i) => txt(svg, cx, n.y+112+i*15, line, 11.5, '#333'));
+  const top = n.y+102, bottom = top + lines.length*15 - 4;
+  svg.appendChild(el('path', { d:`M${n.x+30} ${top} L${n.x+30} ${bottom} M${n.x+n.w-30} ${top} L${n.x+n.w-30} ${bottom}`, stroke:n.color, 'stroke-width':1 }));
+}
+function drawBox(svg, n) {
+  svg.appendChild(el('rect', { x:n.x, y:n.y, width:n.w, height:n.h, rx:10, fill:'#fff', stroke:n.color, 'stroke-width':2.4 }));
+  txt(svg, n.x+n.w/2, n.y+29, n.title, 14, n.color, 700);
+  txt(svg, n.x+n.w/2, n.y+47, '[' + n.type + ']', 10.5, '#777');
+  const lines = wrap(n.desc, Math.floor((n.w-56)/6.1));
+  lines.forEach((line,i) => txt(svg, n.x+n.w/2, n.y+70+i*15, line, 11.5, '#333'));
+  const top = n.y+60, bottom = top + lines.length*15 - 4;
+  svg.appendChild(el('path', { d:`M${n.x+26} ${top} L${n.x+26} ${bottom} M${n.x+n.w-26} ${top} L${n.x+n.w-26} ${bottom}`, stroke:n.color, 'stroke-width':1 }));
+}
+function drawDb(svg, n) {
+  const cy = n.y + (n.h-24)/2;
+  svg.appendChild(el('rect', { x:n.x, y:cy, width:n.w, height:n.h-24, fill:'#fff', stroke:n.color, 'stroke-width':2.2 }));
+  svg.appendChild(el('ellipse', { cx:n.x+n.w/2, cy, rx:n.w/2, ry:12, fill:'#fff', stroke:n.color, 'stroke-width':2.2 }));
+  svg.appendChild(el('path', { d:`M${n.x} ${n.y+n.h-12} A${n.w/2} 12 0 0 0 ${n.x+n.w} ${n.y+n.h-12}`, fill:'#fff', stroke:n.color, 'stroke-width':2.2 }));
+  txt(svg, n.x+n.w/2, n.y+42, n.title, 14, n.color, 700);
+  txt(svg, n.x+n.w/2, n.y+60, '[' + n.type + ']', 10.5, '#777');
+  const lines = wrap(n.desc, Math.floor((n.w-50)/6.1));
+  lines.forEach((line,i) => txt(svg, n.x+n.w/2, n.y+83+i*15, line, 11.5, '#333'));
+}
+function render(hostId, spec) {
+  const svg = el('svg', { viewBox:`0 0 ${spec.w} ${spec.h}`, role:'img', 'aria-label':spec.title });
+  svg.appendChild(el('title', {}, spec.title));
+  const marker = el('marker', { id:'arw-'+hostId, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:8, markerHeight:8, orient:'auto' });
+  marker.appendChild(el('path', { d:'M0 0 L10 5 L0 10 z', fill:'#555' }));
+  const defs = el('defs'); defs.appendChild(marker); svg.appendChild(defs);
+
+  (spec.boundaries || []).forEach(b => {
+    svg.appendChild(el('rect', { x:b.x, y:b.y, width:b.w, height:b.h, fill:'none', stroke:b.color || '#444', 'stroke-width':1.6, 'stroke-dasharray':'2 4' }));
+    const right = b.at === 'right';
+    const size = Math.max(13, b.label.length * 8.2);
+    svg.appendChild(el('rect', { x: right ? b.x+b.w-size-8 : b.x+6, y:b.y+b.h-19, width:size+6, height:19, fill:'#fff' }));
+    txt(svg, right ? b.x+b.w-5 : b.x+9, b.y+b.h-5, b.label, 13, '#222', 700, right ? 'end' : 'start');
+  });
+
+  (spec.edges || []).forEach(e => {
+    svg.appendChild(el('path', { d:e.d, fill:'none', stroke:'#555', 'stroke-width':2, 'stroke-dasharray': spec.dashed === false ? 'none' : '7 6', 'marker-end':`url(#arw-${hostId})` }));
+  });
+
+  spec.nodes.forEach(n => {
+    if (n.kind === 'person') drawPerson(svg, n);
+    else if (n.kind === 'db') drawDb(svg, n);
+    else drawBox(svg, n);
+  });
+
+  (spec.edges || []).forEach(e => { if (e.lx != null) edgeLabel(svg, e); });
+  txt(svg, 20, spec.h-14, spec.caption, 16, '#222', 700, 'start');
+  document.getElementById(hostId).appendChild(svg);
+}
+
+render('d1', {
+  title:'System Landscape — portfólio', w:1400, h:880, caption:'System Landscape View',
+  boundaries:[
+    {x:40,y:300,w:1010,h:545,label:'Portfólio'}
+  ],
+  nodes:[
+    {kind:'person', x:90,y:100,w:240,h:150,color:C.person,title:'Visitante',type:'Person',desc:'consulta Sobre e Projetos no site público.'},
+    {kind:'person', x:90,y:580,w:240,h:150,color:C.person,title:'Editor / Admin',type:'Person',desc:'gerencia textos e projetos pela área administrativa.'},
+    {kind:'box', x:440,y:370,w:340,h:210,color:C.system,title:'Site e API do Portfólio',type:'Software System',desc:'Site público, área administrativa e servidor de arquivos /media para retrato e capas.'},
+    {kind:'box', x:1130,y:330,w:220,h:170,color:C.external,title:'Cliente de e-mail',type:'Software System',desc:'Recebe mensagem preenchida via mailto.'}
+  ],
+  edges:[
+    {d:'M210 250 L445 400', label:'Consulta conteúdo', tech:'HTTPS', lx:340, ly:307},
+    {d:'M330 655 L445 520', label:'Gerencia conteúdo', tech:'HTTPS', lx:400, ly:576},
+    {d:'M780 505 C950 505 1000 415 1128 415', label:'Abre mensagem', tech:'mailto:', lx:965, ly:440, dashed:true}
+  ]
+});
+
+render('d2', {
+  title:'Container View — portfólio', w:1400, h:960, caption:'Container View', dashed:false,
+  boundaries:[
+    {x:40,y:250,w:1010,h:675,label:'Portfólio'},
+    {x:1090,y:600,w:275,h:250,label:'Integrações externas',at:'right'}
+  ],
+  nodes:[
+    {kind:'person', x:90,y:55,w:230,h:145,color:C.person,title:'Visitante',type:'Person',desc:'navega pelas abas Sobre e Projetos.'},
+    {kind:'person', x:90,y:670,w:230,h:145,color:C.person,title:'Editor',type:'Person',desc:'faz login e edita o conteúdo.'},
+    {kind:'box', x:310,y:300,w:290,h:190,color:C.container,title:'SPA React (Vite)',type:'Container',desc:'Site público e área /admin em React 19 + TypeScript com React Router.'},
+    {kind:'box', x:310,y:550,w:290,h:190,color:C.service,title:'API Node + TypeScript',type:'Container',desc:'Fastify: regras, JWT, validação, categorias editáveis, acesso a dados e servidor de arquivos /media (UPLOAD_DIR).'},
+    {kind:'db', x:700,y:550,w:270,h:190,color:C.db,title:'PostgreSQL',type:'Container',desc:'AboutInfo, Project e AdminUser via Prisma.'},
+    {kind:'box', x:1120,y:650,w:215,h:165,color:C.external,title:'Cliente de e-mail',type:'Container',desc:'Mensagem preenchida em mailto.'}
+  ],
+  edges:[
+    {d:'M205 200 L340 298', label:'Navega', tech:'HTTPS', lx:275, ly:240},
+    {d:'M320 700 L350 565', label:'Login e edição', tech:'HTTPS', lx:352, ly:620},
+    {d:'M455 490 L455 548', label:'Chamadas REST', tech:'JSON', lx:545, ly:525},
+    {d:'M600 645 L698 645', label:'Persiste', tech:'Prisma/SQL', lx:650, ly:596},
+    {d:'M600 430 C880 430 990 733 1118 733', label:'Abre e-mail', tech:'mailto:', lx:910, ly:580}
+  ]
+});
+
+render('d3', {
+  title:'Component View — domínio Sobre', w:1400, h:1080, caption:'Component View — domínio Sobre', dashed:false,
+  boundaries:[{x:40,y:250,w:990,h:790,label:'API — domínio Sobre'}],
+  nodes:[
+    {kind:'box', x:90,y:55,w:250,h:150,color:C.container,title:'SPA React',type:'Container',desc:'site público e área /admin.'},
+    {kind:'box', x:300,y:300,w:440,h:110,color:C.service,title:'AboutRoutes',type:'Component',desc:'GET /api/about · PUT /api/admin/about.'},
+    {kind:'box', x:300,y:470,w:205,h:105,color:C.shared,title:'AuthMiddleware',type:'Component',desc:'JWT, somente escrita.'},
+    {kind:'box', x:535,y:470,w:205,h:105,color:C.shared,title:'AboutValidator',type:'Component',desc:'Zod: campos e limites.'},
+    {kind:'box', x:300,y:620,w:440,h:120,color:C.service,title:'AboutService',type:'Component',desc:'Upsert de registro único, normalização e regras de exibição.'},
+    {kind:'box', x:300,y:790,w:205,h:110,color:C.service,title:'AboutRepository',type:'Component',desc:'Prisma · AboutInfo (id=1).'},
+    {kind:'box', x:535,y:790,w:205,h:110,color:C.service,title:'MediaService',type:'Component',desc:'Valida, grava em UPLOAD_DIR e retorna URL /media/<arquivo>.'},
+    {kind:'db', x:1110,y:790,w:220,h:110,color:C.db,title:'PostgreSQL',type:'Database',desc:'Tabela AboutInfo.'}
+  ],
+  edges:[
+    {d:'M250 205 L400 298', label:'GET / PUT /api/about', tech:'JSON', lx:350, ly:243},
+    {d:'M400 410 L400 468', label:'Protege', tech:'JWT', lx:455, ly:444},
+    {d:'M640 410 L640 468', label:'Valida', tech:'Zod', lx:700, ly:444},
+    {d:'M400 575 L400 618', label:'Autorizado', lx:465, ly:600},
+    {d:'M640 575 L640 618', label:'Válido', lx:705, ly:600},
+    {d:'M400 740 L400 788', label:'Upsert', lx:455, ly:766},
+    {d:'M640 740 L640 788', label:'Nova imagem', lx:740, ly:766},
+    {d:'M400 900 L400 985 L1060 985 L1060 875 L1108 875', label:'Persiste', tech:'Prisma', lx:750, ly:965}
+  ]
+});
+
+render('d4', {
+  title:'Component View — domínio Projetos', w:1400, h:1080, caption:'Component View — domínio Projetos', dashed:false,
+  boundaries:[{x:40,y:250,w:990,h:790,label:'API — domínio Projetos'}],
+  nodes:[
+    {kind:'box', x:90,y:55,w:250,h:150,color:C.container,title:'SPA React',type:'Container',desc:'site público e área /admin.'},
+    {kind:'box', x:300,y:300,w:440,h:110,color:C.project,title:'ProjectRoutes',type:'Component',desc:'GET /api/projects · GET /:slug · CRUD /admin.'},
+    {kind:'box', x:300,y:470,w:205,h:105,color:C.shared,title:'AuthMiddleware',type:'Component',desc:'JWT, somente escrita.'},
+    {kind:'box', x:535,y:470,w:205,h:105,color:C.shared,title:'ProjectValidator',type:'Component',desc:'Zod: categoria existente, slug, artefatos.'},
+    {kind:'box', x:300,y:620,w:440,h:120,color:C.project,title:'ProjectService',type:'Component',desc:'Categoria por referência (não enum), filtro, ordenação e publicação.'},
+    {kind:'box', x:300,y:790,w:205,h:110,color:C.project,title:'ProjectRepository',type:'Component',desc:'Prisma · Project.'},
+    {kind:'box', x:535,y:790,w:205,h:110,color:C.project,title:'MediaService',type:'Component',desc:'Valida, grava a capa em UPLOAD_DIR e retorna URL /media/<arquivo>.'},
+    {kind:'db', x:1110,y:790,w:220,h:110,color:C.db,title:'PostgreSQL',type:'Database',desc:'Tabela Project.'}
+  ],
+  edges:[
+    {d:'M250 205 L400 298', label:'GET / CRUD /api/projects', tech:'JSON', lx:355, ly:243},
+    {d:'M400 410 L400 468', label:'Protege', tech:'JWT', lx:455, ly:444},
+    {d:'M640 410 L640 468', label:'Valida', tech:'Zod', lx:700, ly:444},
+    {d:'M400 575 L400 618', label:'Autorizado', lx:465, ly:600},
+    {d:'M640 575 L640 618', label:'Válido', lx:705, ly:600},
+    {d:'M400 740 L400 788', label:'Query', lx:450, ly:766},
+    {d:'M640 740 L640 788', label:'Nova capa', lx:745, ly:766},
+    {d:'M400 900 L400 985 L1060 985 L1060 875 L1108 875', label:'Persiste', tech:'Prisma', lx:750, ly:965}
+  ]
+});
+</script>
+</body>
+</html>

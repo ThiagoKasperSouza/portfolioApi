@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ERD — API do Portfólio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 22px 18px 48px;
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font: 14px/1.55 var(--font-sans);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 0 6px; }
+    p { margin: 0 0 10px; color: var(--color-text-secondary); max-width: 76ch; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+    .tag { font: 11px/1.4 var(--font-mono); padding: 4px 9px; border: 1px solid var(--color-border-primary); border-radius: 999px; color: var(--color-text-secondary); }
+    .diagram { overflow-x: auto; border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: #fff; padding: 6px; }
+    .diagram svg { display: block; width: 100%; min-width: 900px; height: auto; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 12px; color: var(--color-text-secondary); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--color-border-primary); background: var(--color-background-tertiary); }
+    .note { color: var(--color-text-secondary); font-size: 13px; margin-bottom: 12px; }
+    .card { border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; background: var(--color-background-secondary); margin-top: 18px; }
+    .card ul { margin: 8px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 4px; }
+    code { font: 12.5px var(--font-mono); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ERD — API do Portfólio</h1>
+  <p>Modelo relacional derivado do schema Prisma. PostgreSQL 16, com arrays nativos (<code>TEXT[]</code>) e campos JSONB. Relacionamento único: <strong>Category 1:N Project</strong>, com <code>ON DELETE RESTRICT</code>.</p>
+  <div class="meta">
+    <span class="tag">v1.0 · 4 entidades</span>
+    <span class="tag">PostgreSQL 16</span>
+    <span class="tag">Prisma 7.10.1</span>
+  </div>
+
+  <div class="diagram"><div id="erd"></div></div>
+  <div class="legend">
+    <span><span style="color:#d97706;font-weight:700">PK</span> chave primária</span>
+    <span><span style="color:#6b21a8;font-weight:700">FK</span> chave estrangeira</span>
+    <span> tracejado = relacionamento (1:N) </span>
+    <span> * = muitos </span>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 6px">Observações do modelo</h3>
+    <ul>
+      <li><code>AboutInfo</code> é um registro único (<code>id = 1</code>); não é criado por migração de dados, e sim por <code>upsert</code> na primeira escrita.</li>
+      <li><code>AdminUser</code> é criado na inicialização a partir de <code>ADMIN_EMAIL</code>/<code>ADMIN_PASSWORD</code> (<code>ensureAdmin</code>).</li>
+      <li><code>Category.slug</code> e <code>Project.slug</code> são únicos; renomear uma categoria não altera o slug.</li>
+      <li><code>Project.published = false</code> oculta o projeto nas rotas públicas.</li>
+      <li>Arrays (<code>trajectory</code>, <code>skills</code>, <code>artifacts</code>) são <code>TEXT[]</code> nativos do PostgreSQL.</li>
+      <li><code>activities</code> e <code>stats</code> são <code>JSONB</code>.</li>
+      <li>Excluir uma categoria em uso retorna 409 na API e é bloqueado também pela FK (<code>ON DELETE RESTRICT</code>).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(name, attrs, text) {
+  const n = document.createElementNS(NS, name);
+  Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+  if (text != null) n.textContent = text;
+  return n;
+}
+function txt(svg, x, y, text, size, color, weight, anchor) {
+  svg.appendChild(el('text', {
+    x, y, fill: color, 'font-size': size, 'font-weight': weight || 400,
+    'text-anchor': anchor || 'start', 'font-family': 'Arial, Helvetica, sans-serif'
+  }, text));
+}
+
+function drawEntity(svg, e) {
+  const headerH = 34;
+  const rowH = 24;
+  const h = headerH + e.rows.length * rowH + 6;
+
+  // sombra
+  svg.appendChild(el('rect', {
+    x: e.x + 3, y: e.y + 4, width: e.w, height: h, rx: 8,
+    fill: 'rgba(0,0,0,0.08)'
+  }));
+  // corpo
+  svg.appendChild(el('rect', {
+    x: e.x, y: e.y, width: e.w, height: h, rx: 8,
+    fill: '#fff', stroke: e.color, 'stroke-width': 2
+  }));
+  // cabeçalho
+  svg.appendChild(el('rect', {
+    x: e.x, y: e.y, width: e.w, height: headerH, rx: 8,
+    fill: e.color
+  }));
+  // quadrado para cobrir cantos arredondados do header inferior
+  svg.appendChild(el('rect', {
+    x: e.x, y: e.y + headerH - 8, width: e.w, height: 8,
+    fill: e.color
+  }));
+  txt(svg, e.x + e.w / 2, e.y + 22, e.title, 14, '#fff', 700, 'middle');
+
+  e.rows.forEach((row, i) => {
+    const y = e.y + headerH + i * rowH;
+    if (i % 2 === 1) {
+      svg.appendChild(el('rect', {
+        x: e.x + 1, y, width: e.w - 2, height: rowH, fill: '#f4f6fa'
+      }));
+    }
+    // separador
+    svg.appendChild(el('line', {
+      x1: e.x, y1: y, x2: e.x + e.w, y2: y,
+      stroke: '#e3e6ee', 'stroke-width': 1
+    }));
+    const tagColor = row.constraint === 'PK' ? '#d97706' : row.constraint === 'FK' ? '#6b21a8' : '#777';
+    txt(svg, e.x + 10, y + 16, row.name, 12, '#222', row.constraint ? 600 : 400);
+    txt(svg, e.x + e.w - 10, y + 16, row.type, 11, '#666', 400, 'end');
+    if (row.constraint) {
+      txt(svg, e.x + 10 + row.name.length * 6.6 + 6, y + 16, row.constraint, 10, tagColor, 700);
+    }
+    if (row.note) {
+      // nota pequena abaixo do tipo, não usada para manter limpo
+    }
+  });
+
+  // borda inferior
+  svg.appendChild(el('line', {
+    x1: e.x, y1: e.y + h, x2: e.x + e.w, y2: e.y + h,
+    stroke: e.color, 'stroke-width': 2
+  }));
+  return h;
+}
+
+const svg = document.getElementById('erd');
+const canvas = document.createElementNS(NS, 'svg');
+canvas.setAttribute('viewBox', '0 0 1400 900');
+canvas.setAttribute('role', 'img');
+canvas.setAttribute('aria-label', 'ERD da API do Portfólio');
+const title = document.createElementNS(NS, 'title');
+title.textContent = 'ERD da API do Portfólio';
+canvas.appendChild(title);
+
+// Defs: marcador de crow's foot (muitos) e marcador de 1
+const defs = document.createElementNS(NS, 'defs');
+const markerMany = document.createElementNS(NS, 'marker');
+markerMany.setAttribute('id', 'many');
+markerMany.setAttribute('viewBox', '0 0 12 12');
+markerMany.setAttribute('refX', 10);
+markerMany.setAttribute('refY', 6);
+markerMany.setAttribute('markerWidth', 12);
+markerMany.setAttribute('markerHeight', 12);
+markerMany.setAttribute('orient', 'auto');
+markerMany.innerHTML = '<path d="M0 6 L10 0 M0 6 L10 12 M0 6 L10 6" stroke="#555" stroke-width="1.4" fill="none"/>';
+defs.appendChild(markerMany);
+const markerOne = document.createElementNS(NS, 'marker');
+markerOne.setAttribute('id', 'one');
+markerOne.setAttribute('viewBox', '0 0 10 10');
+markerOne.setAttribute('refX', 8);
+markerOne.setAttribute('refY', 5);
+markerOne.setAttribute('markerWidth', 8);
+markerOne.setAttribute('markerHeight', 8);
+markerOne.setAttribute('orient', 'auto');
+markerOne.innerHTML = '<path d="M0 0 L0 10 M3 0 L3 10" stroke="#555" stroke-width="1.4" fill="none"/>';
+defs.appendChild(markerOne);
+canvas.appendChild(defs);
+
+const entities = [
+  {
+    title: 'AdminUser', color: '#4b5563',
+    x: 90, y: 90, w: 300,
+    rows: [
+      { name: 'id', type: 'uuid', constraint: 'PK' },
+      { name: 'email', type: 'varchar', constraint: 'UQ' },
+      { name: 'passwordHash', type: 'varchar' },
+      { name: 'createdAt', type: 'timestamptz' },
+    ],
+  },
+  {
+    title: 'AboutInfo', color: '#006100',
+    x: 90, y: 360, w: 320,
+    rows: [
+      { name: 'id', type: 'int4', constraint: 'PK' },
+      { name: 'description', type: 'text' },
+      { name: 'portraitUrl', type: 'varchar', constraint: 'NULL' },
+      { name: 'portraitAlt', type: 'varchar', constraint: 'NULL' },
+      { name: 'trajectory', type: 'text[]' },
+      { name: 'skills', type: 'text[]' },
+      { name: 'activities', type: 'jsonb' },
+      { name: 'stats', type: 'jsonb' },
+      { name: 'createdAt', type: 'timestamptz' },
+      { name: 'updatedAt', type: 'timestamptz' },
+    ],
+  },
+  {
+    title: 'Category', color: '#6b21a8',
+    x: 760, y: 90, w: 300,
+    rows: [
+      { name: 'id', type: 'uuid', constraint: 'PK' },
+      { name: 'name', type: 'varchar', constraint: 'UQ' },
+      { name: 'slug', type: 'varchar', constraint: 'UQ' },
+      { name: 'order', type: 'int4' },
+      { name: 'active', type: 'bool' },
+      { name: 'createdAt', type: 'timestamptz' },
+      { name: 'updatedAt', type: 'timestamptz' },
+    ],
+  },
+  {
+    title: 'Project', color: '#1168a2',
+    x: 700, y: 400, w: 360,
+    rows: [
+      { name: 'id', type: 'uuid', constraint: 'PK' },
+      { name: 'slug', type: 'varchar', constraint: 'UQ' },
+      { name: 'name', type: 'varchar' },
+      { name: 'categoryId', type: 'uuid', constraint: 'FK' },
+      { name: 'tag', type: 'varchar' },
+      { name: 'description', type: 'text' },
+      { name: 'artifacts', type: 'text[]' },
+      { name: 'year', type: 'varchar' },
+      { name: 'role', type: 'varchar' },
+      { name: 'coverUrl', type: 'varchar', constraint: 'NULL' },
+      { name: 'order', type: 'int4' },
+      { name: 'published', type: 'bool' },
+      { name: 'createdAt', type: 'timestamptz' },
+      { name: 'updatedAt', type: 'timestamptz' },
+    ],
+  },
+];
+
+entities.forEach((e) => drawEntity(canvas, e));
+
+// Relacionamento Category (1) -> Project (N)
+const cx = 910; // centro da Category
+const catBottom = 90 + 34 + 7 * 24 + 6; // ~330
+const projTop = 400;
+canvas.appendChild(el('line', {
+  x1: cx, y1: catBottom, x2: cx, y2: projTop,
+  stroke: '#555', 'stroke-width': 2, 'stroke-dasharray': '6 4',
+  'marker-start': 'url(#one)', 'marker-end': 'url(#many)'
+}));
+txt(canvas, cx + 8, (catBottom + projTop) / 2, 'possui (categoryId)', 11, '#555', 400);
+txt(canvas, cx + 8, (catBottom + projTop) / 2 + 14, 'ON DELETE RESTRICT', 10, '#c00000', 400);
+
+// legenda de cardinalidade
+txt(canvas, cx - 6, catBottom - 6, '1', 12, '#555', 700, 'end');
+txt(canvas, cx - 6, projTop + 14, 'N', 12, '#555', 700, 'end');
+
+svg.appendChild(canvas);
+</script>
+</body>
+</html>
