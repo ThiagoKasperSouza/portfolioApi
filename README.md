@@ -101,7 +101,7 @@ Variáveis de ambiente no Web Service:
 | `JWT_SECRET` | segredo longo e aleatório |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | credenciais do admin |
 | `PUBLIC_BASE_URL` | `https://<seu-servico>.onrender.com` |
-| `CORS_ORIGIN` | URL do front (ex.: `https://portfolio.onrender.com`) |
+| `CORS_ORIGIN` | URLs do front (separadas por vírgula). `localhost`/`127.0.0.1` em qualquer porta são sempre aceitos para o painel Electron local |
 | `UPLOAD_DIR` | `/app/uploads` (se usar disco persistente) |
 | `NODE_ENV` | `production` |
 

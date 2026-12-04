@@ -11,6 +11,10 @@ function int(name: string, fallback: number): number {
   return Number.isFinite(value) ? value : fallback
 }
 
+// O Vite e o wrapper Electron rodam em portas locais que variam; aceitar
+// localhost/127.0.0.1 em qualquer porta evita depender de uma porta fixa.
+const localOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+
 export const config = {
   host: str('HOST', '0.0.0.0'),
   port: int('PORT', 3000),
@@ -21,5 +25,11 @@ export const config = {
   adminPassword: str('ADMIN_PASSWORD', 'changeme'),
   uploadDir: str('UPLOAD_DIR', 'uploads'),
   publicBaseUrl: str('PUBLIC_BASE_URL', 'http://localhost:3000'),
-  corsOrigins: str('CORS_ORIGIN', 'http://localhost:5174').split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: [
+    ...str('CORS_ORIGIN', 'http://localhost:5174')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    localOrigin,
+  ],
 }

@@ -32,7 +32,12 @@ export async function buildApp(
   app.get('/', async () => ({ status: 'ok', service: 'portfolio-api' }))
   app.get('/health', async () => ({ status: 'ok' }))
 
-  await app.register(fastifyCors, { origin: config.corsOrigins, credentials: true })
+  await app.register(fastifyCors, {
+    origin: config.corsOrigins,
+    credentials: true,
+    // O painel admin usa PUT/PATCH/DELETE; o padrão do plugin é só GET/HEAD/POST.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  })
   await app.register(fastifyMultipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1 } })
   await registerAuth(app)
 
